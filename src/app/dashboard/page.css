@@ -264,6 +264,7 @@
 }
 
 .esiApplicationDetailsShell {
+  position: relative;
   display: flex;
   flex-direction: column;
   width: 100%;
@@ -1101,6 +1102,7 @@
 
 .esiApplicationsChildDetails {
   display: grid;
+  min-width: 0;
   gap: 10px;
   padding: 12px;
   border: 1px solid #e2e8f0;

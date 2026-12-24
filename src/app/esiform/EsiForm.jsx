@@ -21,10 +21,15 @@ const UPPERCASE_TEXT_FIELDS = new Set([
   "fatherName",
   "motherName",
   "spouseName",
+  "bankName",
+  "bankAccNum",
+  "ifscCode",
+  "branchName",
 ]);
 
 const initial = {
   empId: "", empName: "", doj: "", dob: "", gender: "", mobile: "", aadhar: "", marital: "",
+  bankName: "", bankAccNum: "", ifscCode: "", branchName: "",
   prevEsi: "", prevEsiNo: "", address: "", state: "", pincode: "", photo: null,
   fatherName: "", motherName: "", spouseName: "", spouseDob: "", spousePhoto: null,
   childCount: "0", children: Array.from({ length: 5 }, () => ({ name: "", dob: "", photo: null })),
@@ -275,6 +280,8 @@ const css = `
   .child h3{grid-column:1/-1}
   .esi-body-personal{grid-template-columns:repeat(2,minmax(0,1fr))}
   .esi-personal-card,.esi-address-card{grid-column:1/-1}
+  .esi-bank-card{grid-column:1/-1;grid-template-columns:repeat(4,minmax(0,1fr))}
+  .esi-bank-card .f input[type=text]{height:36px;padding:0 10px;font-size:12px}
   .esi-family-card,.esi-spouse-card{grid-column:1/-1}
   .esi-spouse-card{grid-template-columns:repeat(3,minmax(0,1fr))}
   .esi-spouse-card h2{grid-column:1/-1}
@@ -796,6 +803,10 @@ export default function EmployeeESIForm() {
         address: d.address,
         state: d.state,
         pincode: d.pincode,
+        bankName: d.bankName,
+        bankAccNum: d.bankAccNum,
+        ifscCode: d.ifscCode,
+        branchName: d.branchName,
         fatherName: d.fatherName,
         motherName: d.motherName,
         spouseName: d.spouseName,
@@ -882,7 +893,7 @@ export default function EmployeeESIForm() {
                   <input type="text" maxLength={6} value={d.empId} onChange={(e) => set("empId", e.target.value)} />
                 </Field>
                 <Field label={<>Employee Full Name <span className="telugu-label">(పూర్తి పేరు)</span></>} error={errors.empName}>
-                  <input type="text" value={d.empName} onChange={(e) => set("empName", e.target.value)} />
+                  <input type="text" maxLength={200} value={d.empName} onChange={(e) => set("empName", e.target.value)} />
                 </Field>
                 <div className="row2">
                   <Field label={<>Date of birth <span className="telugu-label">(పుట్టిన తేదీ)</span></>} error={errors.dob}>
@@ -903,6 +914,22 @@ export default function EmployeeESIForm() {
                 </Field>
                 <Field label={<>Marital status <span className="telugu-label">(వైవాహిక స్థితి)</span></>} error={errors.marital}>
                   <Chips name="marital" options={MARITAL} value={d.marital} onChange={(v) => set("marital", v)} nowrap />
+                </Field>
+              </section>
+
+              <section className="esi-card esi-bank-card">
+                <h2>Bank Details</h2>
+                <Field label="Bank name">
+                  <input type="text" maxLength={50} value={d.bankName} onChange={(e) => set("bankName", e.target.value)} />
+                </Field>
+                <Field label="Bank account number">
+                  <input type="text" maxLength={50} value={d.bankAccNum} onChange={(e) => set("bankAccNum", e.target.value)} />
+                </Field>
+                <Field label="IFSC code">
+                  <input type="text" maxLength={50} value={d.ifscCode} onChange={(e) => set("ifscCode", e.target.value)} />
+                </Field>
+                <Field label="Branch name">
+                  <input type="text" maxLength={50} value={d.branchName} onChange={(e) => set("branchName", e.target.value)} />
                 </Field>
               </section>
 
@@ -962,10 +989,10 @@ export default function EmployeeESIForm() {
               <section className="esi-card esi-family-card">
                 <h2>Family details</h2>
                 <Field label={<>Father name <span className="telugu-label">(తండ్రి పేరు)</span></>} error={errors.fatherName}>
-                  <input type="text" value={d.fatherName} onChange={(e) => set("fatherName", e.target.value)} />
+                  <input type="text" maxLength={200} value={d.fatherName} onChange={(e) => set("fatherName", e.target.value)} />
                 </Field>
                 <Field label={<>Mother name <span className="telugu-label">(తల్లి పేరు)</span></>} error={errors.motherName}>
-                  <input type="text" value={d.motherName} onChange={(e) => set("motherName", e.target.value)} />
+                  <input type="text" maxLength={200} value={d.motherName} onChange={(e) => set("motherName", e.target.value)} />
                 </Field>
               </section>
 
@@ -973,7 +1000,7 @@ export default function EmployeeESIForm() {
                 <section className="esi-card esi-spouse-card">
                   <h2>Spouse</h2>
                   <Field label={<>Spouse name <span className="telugu-label">(భర్త / భార్య పేరు)</span></>} error={errors.spouseName}>
-                    <input type="text" value={d.spouseName} onChange={(e) => set("spouseName", e.target.value)} />
+                    <input type="text" maxLength={200} value={d.spouseName} onChange={(e) => set("spouseName", e.target.value)} />
                   </Field>
                   <Field label={<>Spouse date of birth <span className="telugu-label">(భర్త / భార్య పుట్టిన తేదీ)</span></>} error={errors.spouseDob}>
                     <DateInput value={d.spouseDob} onChange={(v) => set("spouseDob", v)} />
@@ -1030,7 +1057,7 @@ export default function EmployeeESIForm() {
                     <div className="child" key={childIndex}>
                       <h3>Child {childIndex + 1}</h3>
                       <Field label={`Child ${childIndex + 1} name`} error={errors[`c${childIndex}name`]}>
-                        <input type="text" value={d.children[childIndex].name} onChange={(e) => setChild(childIndex, "name", e.target.value)} />
+                        <input type="text" maxLength={200} value={d.children[childIndex].name} onChange={(e) => setChild(childIndex, "name", e.target.value)} />
                       </Field>
                       <Field label={`Child ${childIndex + 1} date of birth`} error={errors[`c${childIndex}dob`]}>
                         <DateInput value={d.children[childIndex].dob} onChange={(v) => setChild(childIndex, "dob", v)} />
@@ -1081,6 +1108,8 @@ export default function EmployeeESIForm() {
                   ["Employee ID", d.empId], ["Name", d.empName], ["Date of joining", displayDate(d.doj)],
                   ["Date of birth", displayDate(d.dob)],["Gender", d.gender], ["Mobile", d.mobile], 
                   ["Aadhar", d.aadhar], ["Marital status", d.marital],
+                  ["Bank name", d.bankName], ["Bank account number", d.bankAccNum],
+                  ["IFSC code", d.ifscCode], ["Branch name", d.branchName],
                   ["Previous ESI", d.prevEsi === "Yes" ? d.prevEsiNo : "No"], ["Address", d.address],
                   ["State", d.state], ["Pincode", d.pincode],
                 ]} />

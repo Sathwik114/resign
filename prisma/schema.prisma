@@ -8,63 +8,64 @@ datasource db {
 }
 
 model EsiEmployee {
-  ESIID              String   @unique(map: "UQ_EsiEmployee_ESIID") @default(dbgenerated()) @db.NVarChar(20)
-  EmpID              String   @id @db.NVarChar(50)
-  EmpName            String   @db.NVarChar(200)
-  DOJ                DateTime @db.Date
-  DOB                DateTime @db.Date
-  Gender             String   @db.NVarChar(20)
-  MobileNo           String   @db.VarChar(10)
-  AadharNo           String   @db.VarChar(12)
-  MaritalStatus      String   @db.NVarChar(20)
-  HasPrevESI         Boolean
-  PrevESINo          String?  @db.VarChar(20)
-  Address            String   @db.NVarChar(Max)
-  State              String   @db.NVarChar(100)
-  Pincode            String   @db.VarChar(6)
-  EmpImg             Bytes    @db.VarBinary(Max)
-  PhotographMimeType String   @db.VarChar(100)
-
-  FatherName          String    @db.NVarChar(200)
-  MotherName          String    @db.NVarChar(200)
-  SpouseName          String?   @db.NVarChar(200)
-  SpouseDOB           DateTime? @db.Date
-  SpouseImg           Bytes?    @db.VarBinary(Max)
-  SpousePhotoMimeType String?   @db.VarChar(100)
-
-  ChildCount          Int       @default(0)
-  Child1Name          String?   @db.NVarChar(200)
-  Child1DOB           DateTime? @db.Date
-  Child1Img           Bytes?    @db.VarBinary(Max)
-  Child1PhotoMimeType String?   @db.VarChar(100)
-  Child2Name          String?   @db.NVarChar(200)
-  Child2DOB           DateTime? @db.Date
-  Child2Img           Bytes?    @db.VarBinary(Max)
-  Child2PhotoMimeType String?   @db.VarChar(100)
-  Child3Name          String?   @db.NVarChar(200)
-  Child3DOB           DateTime? @db.Date
-  Child3Img           Bytes?    @db.VarBinary(Max)
-  Child3PhotoMimeType String?   @db.VarChar(100)
-  Child4Name          String?   @db.NVarChar(200)
-  Child4DOB           DateTime? @db.Date
-  Child4Img           Bytes?    @db.VarBinary(Max)
-  Child4PhotoMimeType String?   @db.VarChar(100)
-  Child5Name          String?   @db.NVarChar(200)
-  Child5DOB           DateTime? @db.Date
-  Child5Img           Bytes?    @db.VarBinary(Max)
-  Child5PhotoMimeType String?   @db.VarChar(100)
-
+  EmpID               String    @id @db.NVarChar(50)
+  EmpName             String    @db.NVarChar(200)
+  DOJ                 DateTime  @db.Date
+  DOB                 DateTime  @db.Date
+  Gender              String    @db.NVarChar(20)
+  MobileNo            String    @db.VarChar(10)
+  AadharNo            String    @db.VarChar(12)
+  MaritalStatus       String    @db.NVarChar(20)
+  HasPrevESI          Boolean
+  PrevESINo           String?   @db.VarChar(20)
+  Address             String    @db.NVarChar(Max)
+  State               String    @db.NVarChar(100)
+  Pincode             String    @db.VarChar(6)
+  EmpImg              Bytes
+  PhotographMimeType  String    @db.VarChar(100)
   IncludeParents      Boolean
+  CreatedAt           DateTime  @default(now(), map: "EsiEmployee_createdAt_df")
+  UpdatedAt           DateTime  @updatedAt
+  Child1DOB           DateTime? @db.Date
+  Child1Name          String?   @db.NVarChar(200)
+  Child1PhotoMimeType String?   @db.VarChar(100)
+  Child1Img           Bytes?
+  Child2DOB           DateTime? @db.Date
+  Child2Name          String?   @db.NVarChar(200)
+  Child2PhotoMimeType String?   @db.VarChar(100)
+  Child2Img           Bytes?
+  Child3DOB           DateTime? @db.Date
+  Child3Name          String?   @db.NVarChar(200)
+  Child3PhotoMimeType String?   @db.VarChar(100)
+  Child3Img           Bytes?
+  Child4DOB           DateTime? @db.Date
+  Child4Name          String?   @db.NVarChar(200)
+  Child4PhotoMimeType String?   @db.VarChar(100)
+  Child4Img           Bytes?
+  Child5DOB           DateTime? @db.Date
+  Child5Name          String?   @db.NVarChar(200)
+  Child5PhotoMimeType String?   @db.VarChar(100)
+  Child5Img           Bytes?
+  ChildCount          Int       @default(0)
   FatherDOB           DateTime? @db.Date
-  FatherImg           Bytes?    @db.VarBinary(Max)
+  FatherName          String    @db.NVarChar(200)
   FatherPhotoMimeType String?   @db.VarChar(100)
+  FatherImg           Bytes?
   MotherDOB           DateTime? @db.Date
-  MotherImg           Bytes?    @db.VarBinary(Max)
+  MotherName          String    @db.NVarChar(200)
   MotherPhotoMimeType String?   @db.VarChar(100)
-  CreatedAt DateTime @default(now()) @db.DateTime2
-  UpdatedAt DateTime @updatedAt @db.DateTime2
-  UptdBy String? @db.NVarChar(200)
-  UptdAt DateTime? @db.DateTime2
+  MotherImg           Bytes?
+  SpouseDOB           DateTime? @db.Date
+  SpouseName          String?   @db.NVarChar(200)
+  SpousePhotoMimeType String?   @db.VarChar(100)
+  SpouseImg           Bytes?
+  ESIID               String    @unique(map: "UQ_EsiEmployee_ESIID") @default(dbgenerated(), map: "DF_EsiEmployee_ESIID") @db.NVarChar(20)
+  UptdAt              DateTime? @db.DateTime
+  UptdBy              String?   @db.NVarChar(Max)
+  BankName            String?   @db.NVarChar(50)
+  BankAccNum          String?   @db.NVarChar(50)
+  IFSCCode            String?   @db.NVarChar(50)
+  BranchName          String?   @db.NVarChar(50)
 
   @@map("EsiEmployee")
 }
@@ -72,9 +73,25 @@ model EsiEmployee {
 model ResignLoginMast {
   EmpCode     String @unique @db.VarChar(10)
   EmpName     String @db.VarChar(50)
-  ResLog      String @default("N") @db.Char(1)
-  ESILog      String @default("N") @db.Char(1)
-  ESIApplMnge String @default("N") @db.Char(1)
+  ResLog      String @default("Y", map: "DF_ResignLoginMast_ResLog") @db.NChar(10)
+  ESILog      String @default("Y", map: "DF_ResignLoginMast_ESILog") @db.NChar(10)
+  ESIApplMnge String @default("Y", map: "DF_ResignLoginMast_ESIApplMnge") @db.NChar(10)
 
   @@map("ResignLoginMast")
+}
+
+/// The underlying table does not contain a valid unique identifier and can therefore currently not be handled by Prisma Client.
+model DeletedDetl {
+  EmpID     String   @db.NChar(10)
+  EmpName   String   @db.NVarChar(Max)
+  Range     String   @db.NVarChar(Max)
+  DeletedAt DateTime @db.DateTime
+  ApplCount String?  @db.NChar(10)
+
+  @@ignore
+}
+
+model EsiFormSettings {
+  SettingId Int     @id(map: "PK_EsiFormSettings") @db.TinyInt
+  IsEnabled Boolean @default(true, map: "DF_EsiFormSettings_IsEnabled")
 }

@@ -78,7 +78,7 @@ main.esiApplicationsPage .esiApplicationsEditButton:disabled,
 main.esiApplicationsPage .esiApplicationsSaveButton:disabled,
 main.esiApplicationsPage .esiApplicationsCancelButton:disabled{cursor:wait;opacity:.65}
 main.esiApplicationsPage .esiApplicationsEditField{
-  box-sizing:border-box;width:100%;min-height:32px;padding:5px 7px;border:1px solid #94A3B8;border-radius:5px;
+  box-sizing:border-box;width:100%;min-width:0;max-width:100%;min-height:32px;padding:5px 7px;border:1px solid #94A3B8;border-radius:5px;
   background:#fff;color:#102A43;font:inherit;font-size:13px;
 }
 main.esiApplicationsPage textarea.esiApplicationsEditField{min-height:64px;resize:vertical}
@@ -100,6 +100,7 @@ main.esiApplicationsPage .esiApplicationsChildRemove{border-color:#FCA5A5;color:
 main.esiApplicationsPage .esiApplicationsChildAction:disabled{cursor:wait;opacity:.65}
 main.esiApplicationsPage .esiApplicationsImageProcessing{margin:6px 0 0;color:#52667A;font-size:12px}
 main.esiApplicationsPage .esiApplicationsBrowseImage{
+  position:relative;overflow:hidden;
   display:inline-flex;align-items:center;margin-top:8px;padding:6px 9px;border:1px solid #0D9488;border-radius:6px;
   background:#fff;color:#0F766E;font-size:12px;font-weight:600;cursor:pointer;
 }
@@ -144,6 +145,7 @@ main.esiApplicationsPage .esiApplicationsDetailsSection h3{
 
 /* ---------- Detail items (label + value) ---------- */
 main.esiApplicationsPage .esiApplicationsDetailItem{
+  min-width:0;
   background:#F5FAFB;
   border-radius:8px;
   padding:6px 10px;
@@ -154,6 +156,9 @@ main.esiApplicationsPage .esiApplicationsDetailItem span{
 }
 main.esiApplicationsPage .esiApplicationsDetailItem strong{
   color:#102A43;font-size:13.5px;font-weight:600;line-height:1.35;word-wrap:break-word;overflow-wrap:break-word;
+}
+main.esiApplicationsPage .esiApplicationsBankDetailsRow{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;
 }
 
 /* ---------- Photographs ---------- */
@@ -197,6 +202,7 @@ main.esiApplicationsPage .esiApplicationsDownloadButton:focus:not(:focus-visible
 
 /* ---------- Children ---------- */
 main.esiApplicationsPage .esiApplicationsChildDetails{
+  min-width:0;
   background:#F5FAFB;
   border-radius:10px;
   padding:10px 12px;
@@ -244,6 +250,9 @@ main.esiApplicationsPage .esiApplicationsImageClose:focus:not(:focus-visible){ou
   main.esiApplicationsPage .esiApplicationsStatusCard{
     grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;min-width:0;width:100%;padding:7px 10px;
   }
+  main.esiApplicationsPage .esiApplicationsBankDetailsRow{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
 }
 
 /* ---------- Reduced motion ---------- */
@@ -262,7 +271,8 @@ const DATE_FIELDS = new Set([
 const EDITABLE_FIELDS = [
   'EmpName', 'DOJ', 'DOB', 'Gender', 'MobileNo', 'AadharNo',
   'MaritalStatus', 'HasPrevESI', 'PrevESINo', 'Address', 'State',
-  'Pincode', 'FatherName', 'MotherName', 'SpouseName', 'SpouseDOB',
+  'Pincode', 'BankName', 'BankAccNum', 'IFSCCode', 'BranchName',
+  'FatherName', 'MotherName', 'SpouseName', 'SpouseDOB',
   'ChildCount', 'IncludeParents', 'FatherDOB', 'MotherDOB',
   'Child1Name', 'Child1DOB', 'Child2Name', 'Child2DOB',
   'Child3Name', 'Child3DOB', 'Child4Name', 'Child4DOB',
@@ -393,7 +403,7 @@ function DetailValue({ label, value, field, editing = false, onChange }) {
             type="text"
             aria-label={label}
             inputMode={['MobileNo', 'AadharNo', 'Pincode'].includes(field) ? 'numeric' : undefined}
-            maxLength={{ MobileNo: 10, AadharNo: 12, Pincode: 6 }[field]}
+            maxLength={{ MobileNo: 10, AadharNo: 12, Pincode: 6, BankName: 50, BankAccNum: 50, IFSCCode: 50, BranchName: 50 }[field]}
             value={value ?? ''}
             onChange={(event) => onChange(field, event.target.value)}
           />
@@ -792,6 +802,27 @@ export default function EsiApplicationDetails({ employeeId }) {
                   onBrowse={(file) => void browseImage(IMAGE_FIELDS[0][1], file, IMAGE_FIELDS[0][0])}
                 />
               </div>
+            </div>
+          </section>
+
+          <section className="esiApplicationsDetailsSection">
+            <h3>Bank details</h3>
+            <div className="esiApplicationsBankDetailsRow">
+              {[
+                ['Bank name', 'BankName'],
+                ['Bank account number', 'BankAccNum'],
+                ['IFSC code', 'IFSCCode'],
+                ['Branch name', 'BranchName'],
+              ].map(([label, field]) => (
+                <DetailValue
+                  key={field}
+                  label={label}
+                  value={viewRecord[field]}
+                  field={field}
+                  editing={Boolean(editData)}
+                  onChange={updateEditField}
+                />
+              ))}
             </div>
           </section>
 

@@ -43,7 +43,7 @@ const SectionHeaderRow = ({ children }) => (
   </tr>
 );
 
-const AssetRow = ({ no, label, value, onChange }) => (
+const AssetRow = ({ no, label, value, onChange, signatureRowSpan, signatureValue, onSignatureChange }) => (
   <tr className="rf-asset-row">
     <td colSpan={8} className="rf-cell rf-center rf-bold">{no}</td>
     <td colSpan={32} className="rf-cell rf-asset-name">{label}</td>
@@ -54,13 +54,20 @@ const AssetRow = ({ no, label, value, onChange }) => (
         className="rf-plain-input rf-center"
       />
     </td>
-    <td colSpan={30} className="rf-cell rf-input-cell">
-      <input
-        value={value?.signature || ""}
-        onChange={(e) => onChange({ ...(value || {}), signature: e.target.value })}
-        className="rf-plain-input rf-center"
-      />
-    </td>
+    {signatureRowSpan ? (
+      <td
+        colSpan={30}
+        rowSpan={signatureRowSpan}
+        className="rf-cell rf-input-cell rf-signature-group"
+      >
+        <input
+          value={signatureValue || ""}
+          onChange={(e) => onSignatureChange(e.target.value)}
+          className="rf-plain-input rf-center"
+          aria-label="Signature of HOS or HOD"
+        />
+      </td>
+    ) : null}
   </tr>
 );
 
@@ -306,6 +313,9 @@ function ResignationForm({
               label="Uniform / Mesh Vest / PPEs"
               value={generalAffairs.uniform}
               onChange={(v) => setGeneralAffairs((g) => ({ ...g, uniform: v }))}
+              signatureRowSpan={3}
+              signatureValue={generalAffairs.signature}
+              onSignatureChange={(value) => setGeneralAffairs((g) => ({ ...g, signature: value }))}
             />
             <AssetRow
               no={2}
@@ -327,6 +337,9 @@ function ResignationForm({
               label="I.D Card, Business Cards"
               value={hrDept.id}
               onChange={(v) => setHrDept((h) => ({ ...h, id: v }))}
+              signatureRowSpan={2}
+              signatureValue={hrDept.signature}
+              onSignatureChange={(value) => setHrDept((h) => ({ ...h, signature: value }))}
             />
             <AssetRow
               no={2}
@@ -377,10 +390,12 @@ export default function TwoResignationForms({ employee, employee1, employee2 }) 
     uniform: { returned: "", signature: "" },
     dormitory: { returned: "", signature: "" },
     other: { returned: "", signature: "" },
+    signature: "",
   });
   const [hrDept1, setHrDept1] = useState({
     id: { returned: "", signature: "" },
     others: { returned: "", signature: "" },
+    signature: "",
   });
   const [hrHeadSignature1, setHrHeadSignature1] = useState("");
 
@@ -392,10 +407,12 @@ export default function TwoResignationForms({ employee, employee1, employee2 }) 
     uniform: { returned: "", signature: "" },
     dormitory: { returned: "", signature: "" },
     other: { returned: "", signature: "" },
+    signature: "",
   });
   const [hrDept2, setHrDept2] = useState({
     id: { returned: "", signature: "" },
     others: { returned: "", signature: "" },
+    signature: "",
   });
   const [hrHeadSignature2, setHrHeadSignature2] = useState("");
 
@@ -793,6 +810,12 @@ export default function TwoResignationForms({ employee, employee1, employee2 }) 
         }
         .rf-input-cell {
           padding: 0;
+        }
+        .rf-signature-group {
+          vertical-align: middle;
+        }
+        .rf-signature-group .rf-plain-input {
+          height: 100%;
         }
 
         .rf-plain-input {

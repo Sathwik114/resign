@@ -27,6 +27,7 @@ export async function POST(request) {
     return NextResponse.json({ error: "The form upload is too large." }, { status: 413 });
   }
 
+  let attemptedData;
   try {
     if (!(await getEsiFormEnabled())) {
       return NextResponse.json(
@@ -63,6 +64,25 @@ export async function POST(request) {
     ];
     if (requiredText.some((key) => typeof details[key] !== "string" || !details[key].trim())) {
       return NextResponse.json({ error: "Complete all required form details." }, { status: 400 });
+    }
+    const bankFields = ["bankName", "bankAccNum", "ifscCode", "branchName"];
+    if (bankFields.some((key) => details[key] != null &&
+      (typeof details[key] !== "string" || details[key].length > 50))) {
+      return NextResponse.json({ error: "Bank details must be 50 characters or fewer." }, { status: 400 });
+    }
+    const limitedTextFields = [
+      ["employeeName", "Employee name", 200],
+      ["fatherName", "Father name", 200],
+      ["motherName", "Mother name", 200],
+      ...(details.maritalStatus === "Married" ? [["spouseName", "Spouse name", 200]] : []),
+    ];
+    const oversizedField = limitedTextFields.find(([key, , maxLength]) =>
+      typeof details[key] === "string" && details[key].length > maxLength);
+    if (oversizedField) {
+      return NextResponse.json(
+        { error: `${oversizedField[1]} must be ${oversizedField[2]} characters or fewer.` },
+        { status: 400 },
+      );
     }
     if (details.employeeId.trim().length !== 6) {
       return NextResponse.json({ error: "Employee ID must be exactly 6 characters." }, { status: 400 });
@@ -108,6 +128,9 @@ export async function POST(request) {
     if (details.children.some((child) =>
       !child || typeof child.name !== "string" || !child.name.trim() || !isValidDate(child.dateOfBirth))) {
       return NextResponse.json({ error: "Complete every child's name and date of birth." }, { status: 400 });
+    }
+    if (details.children.some((child) => child.name.length > 200)) {
+      return NextResponse.json({ error: "Child names must be 200 characters or fewer." }, { status: 400 });
     }
 
     const married = details.maritalStatus === "Married";
@@ -182,6 +205,10 @@ export async function POST(request) {
       Address: toUpperText(details.address),
       State: details.state,
       Pincode: details.pincode,
+      BankName: toUpperText(details.bankName || "") || null,
+      BankAccNum: toUpperText(details.bankAccNum || "") || null,
+      IFSCCode: toUpperText(details.ifscCode || "") || null,
+      BranchName: toUpperText(details.branchName || "") || null,
       EmpImg: images.photo.data,
       PhotographMimeType: images.photo.mimeType,
       FatherName: toUpperText(details.fatherName),
@@ -210,6 +237,45 @@ export async function POST(request) {
       data[`Child${fieldIndex}PhotoMimeType`] = image?.mimeType ?? null;
     }
 
+    const textColumnLimits = {
+      EmpID: ["Employee ID", 50],
+      EmpName: ["Employee name", 200],
+      Gender: ["Gender", 20],
+      MobileNo: ["Mobile number", 10],
+      AadharNo: ["Aadhaar number", 12],
+      MaritalStatus: ["Marital status", 20],
+      PrevESINo: ["Previous ESI number", 20],
+      State: ["State", 100],
+      Pincode: ["Pincode", 6],
+      PhotographMimeType: ["Employee photograph type", 100],
+      BankName: ["Bank name", 50],
+      BankAccNum: ["Bank account number", 50],
+      IFSCCode: ["IFSC code", 50],
+      BranchName: ["Branch name", 50],
+      FatherName: ["Father name", 200],
+      MotherName: ["Mother name", 200],
+      SpouseName: ["Spouse name", 200],
+      SpousePhotoMimeType: ["Spouse photograph type", 100],
+      FatherPhotoMimeType: ["Father photograph type", 100],
+      MotherPhotoMimeType: ["Mother photograph type", 100],
+      ...Object.fromEntries(Array.from({ length: 5 }, (_, index) => {
+        const fieldIndex = index + 1;
+        return [
+          [`Child${fieldIndex}Name`, [`Child ${fieldIndex} name`, 200]],
+          [`Child${fieldIndex}PhotoMimeType`, [`Child ${fieldIndex} photograph type`, 100]],
+        ];
+      }).flat()),
+    };
+    const oversizedColumn = Object.entries(textColumnLimits).find(([column, [, maxLength]]) =>
+      typeof data[column] === "string" && data[column].length > maxLength);
+    if (oversizedColumn) {
+      return NextResponse.json(
+        { error: `${oversizedColumn[1][0]} exceeds the ${oversizedColumn[1][1]} character limit.` },
+        { status: 400 },
+      );
+    }
+
+    attemptedData = data;
     await prisma.esiEmployee.create({ data });
 
     return NextResponse.json({ success: true, employeeId: data.EmpID });
@@ -220,8 +286,14 @@ export async function POST(request) {
         { status: 409 },
       );
     }
-    if (error instanceof Error && error.message.includes("image")) {
-      return NextResponse.json({ error: error.message }, { status: 400 });
+    if (error instanceof Error && error.message.includes("String or binary data would be truncated") && attemptedData) {
+      const fieldLengths = {};
+      const imageSizes = {};
+      for (const [field, value] of Object.entries(attemptedData)) {
+        if (typeof value === "string") fieldLengths[field] = value.length;
+        if (Buffer.isBuffer(value)) imageSizes[field] = value.length;
+      }
+      console.error("ESI insert value sizes:", { fieldLengths, imageSizes });
     }
     console.error("Failed to save ESI form:", error);
     return NextResponse.json({ error: "Unable to save the ESI form. Please try again." }, { status: 500 });
